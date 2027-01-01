@@ -4,13 +4,13 @@
 
 ## Что внутри
 - Чистый статичный сайт (HTML/CSS/JS), готов к деплою на **GitHub Pages**
-- Главная страница + 10 отдельных гайдов под поисковые запросы и хаб `/guides/`
+- Главная страница + 16 отдельных гайдов под поисковые запросы (включая написания бренда `aoianime` / `аоианиме` и приложение Android / Android TV / Google TV) и хаб `/guides/`
 - Модульная архитектура:
   - `assets/css/` — `base.css`, `layout.css`, `components.css`, `guides.css`, `animations.css`
   - `assets/js/` — `main.js` + модули в `assets/js/modules/`
   - `scripts/pages_data.py` — тексты SEO-страниц (единственный источник данных)
   - `templates/page.html` — общий шаблон страницы
-  - `scripts/generate_pages.py` — генератор страниц, `sitemap.xml` и внутренних ссылок
+  - `scripts/generate_pages.py` — генератор страниц, `sitemap.xml`, `llms.txt` и внутренних ссылок
 - Тёмная тема в стиле **Material You**
 - Анимации: AOS (scroll reveal), VanillaTilt, canvas-частицы, typing-эффект
 - SEO/GEO: meta/OG/Twitter, canonical, JSON-LD (`Organization`/`WebSite`/`WebPage`/`SoftwareApplication`/`Article`/`FAQPage`/`BreadcrumbList`/`HowTo`), ответ-первый контент, таблицы и пошаговые инструкции, `robots.txt` с доступом ИИ-краулеров, `llms.txt`, `sitemap.xml`, `site.webmanifest`, `404.html`
@@ -22,7 +22,7 @@
    ```bash
    python3 scripts/generate_pages.py
    ```
-3. Страница, хаб гайдов, внутренние ссылки и `sitemap.xml` обновятся автоматически.
+3. Страница, хаб гайдов, внутренние ссылки, `sitemap.xml` и `llms.txt` обновятся автоматически.
 
 ## Деплой на GitHub Pages
 Репозиторий `aoianimexyz/aoianimexyz.github.io`, Pages включён из `main / (root)`.
