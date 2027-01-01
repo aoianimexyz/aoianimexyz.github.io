@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Отправка URL в IndexNow (Bing, Yandex, Seznam, Naver, Yep).
+"""Отправка URL в IndexNow: глобальная точка + напрямую в Яндекс (без Вебмастера).
 
 Использование из корня проекта:
     python3 scripts/indexnow.py --all            # отправить все URL из sitemap.xml
@@ -23,7 +23,12 @@ import xml.etree.ElementTree as ET
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SITE_HOST = "aoianimexyz.github.io"
 SITE_URL = "https://" + SITE_HOST
-DEFAULT_ENDPOINT = "https://api.indexnow.org/indexnow"
+# Глобальная точка передаёт уведомления всем участникам (Bing, Seznam, Naver, Yep),
+# прямая точка Яндекса дополнительно гарантирует доставку в Яндекс без Вебмастера.
+DEFAULT_ENDPOINTS = [
+    "https://api.indexnow.org/indexnow",
+    "https://yandex.com/indexnow",
+]
 
 
 def find_key():
@@ -89,12 +94,12 @@ def submit(urls, key, endpoint, dry_run=False):
         with urllib.request.urlopen(req, timeout=20) as resp:
             status = resp.status
             body = resp.read().decode("utf-8", "replace")
-            print(f"IndexNow HTTP {status}: {len(urls)} URL")
+            print(f"{endpoint} -> HTTP {status}: {len(urls)} URL")
             if body:
                 print(body[:500])
             return 200 <= status < 300
     except urllib.error.HTTPError as e:
-        print(f"IndexNow HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:500]}")
+        print(f"{endpoint} -> HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:500]}")
         return False
     except urllib.error.URLError as e:
         print("Ошибка сети:", e.reason)
@@ -107,7 +112,7 @@ def main():
     group.add_argument("--all", action="store_true", help="все URL из sitemap.xml")
     group.add_argument("--base", default="HEAD~1", help="git-референс для расчёта изменённых URL")
     parser.add_argument("--url", action="append", help="явный URL (можно повторять)")
-    parser.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
+    parser.add_argument("--endpoint", action="append", help="переопределить эндпоинт (можно повторять)")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -118,7 +123,8 @@ def main():
         urls = sitemap_urls()
     else:
         urls = changed_urls(args.base)
-    ok = submit(urls, key, args.endpoint, args.dry_run)
+    endpoints = args.endpoint or DEFAULT_ENDPOINTS
+    ok = all(submit(urls, key, endpoint, args.dry_run) for endpoint in endpoints)
     sys.exit(0 if ok else 1)
 
 

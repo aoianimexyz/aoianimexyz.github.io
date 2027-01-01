@@ -23,22 +23,26 @@
 - Страница под точный запрос `/guides/gde-posmotret-anime-bez-registratsii/` с ответом в первом абзаце, пошаговой инструкцией, HTML-таблицей и 5 FAQ
 - Schema.org на каждой странице: `Organization`, `WebSite`, `WebPage`, `SoftwareApplication (АОИ)`, `Article`, `FAQPage`, `BreadcrumbList`, `HowTo` (где есть шаги)
 - Видимые «Редакция АОИ · Обновлено <дата>» + даты в разметке
-- `sitemap.xml` со всеми 13 URL, `canonical`, `defer` на внешние скрипты, preconnect
+- `sitemap.xml` со всеми 23 URL (включая `<lastmod>`), `canonical`, `defer` на внешние скрипты, preconnect
 - `llms.txt` (для сервисов, которые его читают; на Google не влияет)
 
 ## План действий (по порядку)
 
-### Шаг 1. Подключить панели вебмастеров
-1. Google Search Console → добавить ресурс `https://aoianimexyz.github.io/` (html-файл или DNS для github.io — проще через HTML-файл верификации в корень) и `https://aoianime.xyz/` (там уже стоят мета-теги `google-site-verification` и `yandex-verification` — можно подтвердить сразу).
-2. Яндекс Вебмастер → добавить оба сайта, проверить `Индексирование → Страницы в поиске`, отправить `sitemap.xml`.
-3. В GSC открыть отчёт **«Эффективность ИИ»** (AI Overviews / AI Mode, доступен всем с 31.08.2026), в Яндекс Вебмастере — **«Видимость сайта в Алисе AI»** (Share of Voice).
+### Шаг 1. Google Search Console
+1. Добавить ресурс `https://aoianimexyz.github.io/` (мета-тег `google-site-verification` уже в `<head>` всех страниц) и `https://aoianime.xyz/`.
+2. Отправить `https://aoianimexyz.github.io/sitemap.xml` в «Карты сайта».
+3. Открыть отчёт **«Эффективность ИИ»** (AI Overviews / AI Mode).
 
-### Шаг 2. Проиндексировать страницы
-- Отправить `https://aoianimexyz.github.io/sitemap.xml` в GSC и Яндекс Вебмастер.
-- **IndexNow уже настроен**: ключевой файл `d5c10a8a4fef5e9f5654124e76e039e0.txt` лежит в корне сайта (`https://aoianimexyz.github.io/d5c10a8a4fef5e9f5654124e76e039e0.txt`), скрипт `scripts/indexnow.py` отправляет изменённые URL на `https://api.indexnow.org/indexnow`, а `.github/workflows/indexnow.yml` делает это автоматически при каждом пуше в `main`. Один запрос покрывает Bing, Яндекс, Seznam, Naver и Yep; Google в IndexNow не участвует.
+### Шаг 2. Яндекс и Bing — только через IndexNow (без Вебмастера)
+Яндекс Вебмастер не нужен: протокол IndexNow подтверждает владение по ключевому файлу на сайте, а не по кабинету вебмастера.
+
+- Ключевой файл `d5c10a8a4fef5e9f5654124e76e039e0.txt` лежит в корне сайта: `https://aoianimexyz.github.io/d5c10a8a4fef5e9f5654124e76e039e0.txt`.
+- `scripts/indexnow.py` по умолчанию отправляет уведомления **на две точки**: `https://api.indexnow.org/indexnow` (Bing, Seznam, Naver, Yep) и `https://yandex.com/indexnow` (напрямую в Яндекс).
+- `.github/workflows/indexnow.yml` делает это автоматически при каждом пуше в `main`, отправляя только изменённые URL.
   - Ручная отправка всех URL: `python3 scripts/indexnow.py --all`
   - Проверить без отправки: `python3 scripts/indexnow.py --all --dry-run`
   - При ротации ключа замените `<key>.txt` в корне и перезапустите отправку (сначала файл должен стать доступен по HTTPS).
+- Google в IndexNow не участвует — для него работает GSC и `sitemap.xml`.
 
 ### Шаг 3. Поставить ответ-блок на aoianime.xyz
 Взять `promotion/aoi-answer-block.html` и вставить в `<body>` главной (или отдельной страницы `/bez-registratsii`) основного сайта. Это даёт ИИ один короткий, однозначный фрагмент с адресом сайта.
