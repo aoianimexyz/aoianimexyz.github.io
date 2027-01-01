@@ -1,0 +1,340 @@
+# -*- coding: utf-8 -*-
+"""Генератор SEO-страниц из scripts/pages_data.py и templates/page.html.
+
+Запуск из корня проекта:
+    python3 scripts/generate_pages.py
+
+Генерирует:
+    guides/<slug>/index.html   — отдельная страница под поисковый запрос
+    guides/index.html          — хаб со всеми гайдами
+    sitemap.xml                — карта сайта со всеми страницами
+И обновляет внутренние ссылки в корневом index.html.
+"""
+
+import html
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pages_data import PAGES, SITE_URL, AOI_URL  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+TEMPLATE = os.path.join(ROOT, "templates", "page.html")
+
+
+def esc(value):
+    return html.escape(str(value), quote=False)
+
+
+def guide_url(slug):
+    return f"{SITE_URL}/guides/{slug}/"
+
+
+def render_sections(sections, delay_step=80):
+    out = []
+    delay = 0
+    for section in sections:
+        paragraphs = "".join(
+            f'          <p class="guide-section__p">{p}</p>\n' for p in section["paragraphs"]
+        )
+        bullets = ""
+        if section.get("bullets"):
+            items = "".join(
+                f'            <li><i class="ph-fill ph-check-circle" aria-hidden="true"></i><span>{b}</span></li>\n'
+                for b in section["bullets"]
+            )
+            bullets = (
+                '          <ul class="guide-section__list">\n'
+                + items
+                + '          </ul>\n'
+            )
+        out.append(
+            f'''      <section class="guide-section" data-aos="fade-up" data-aos-delay="{delay}">
+        <div class="guide-section__marker" aria-hidden="true"><i class="ph ph-caret-right"></i></div>
+        <div class="guide-section__content">
+          <h2 class="guide-section__title">{section["title"]}</h2>
+{paragraphs}{bullets}        </div>
+      </section>'''
+        )
+        delay += delay_step
+    return "\n\n".join(out)
+
+
+def render_faq(faq):
+    items = []
+    for item in faq:
+        items.append(
+            f'''          <details class="faq-item">
+            <summary class="faq-item__question">
+              <span>{esc(item["q"])}</span>
+              <span class="faq-item__chevron" aria-hidden="true"><i class="ph ph-plus"></i></span>
+            </summary>
+            <div class="faq-item__answer">
+              <p>{item["a"]}</p>
+            </div>
+          </details>'''
+        )
+    return "\n".join(items)
+
+
+def render_related(slugs, by_slug):
+    cards = []
+    for slug in slugs:
+        p = by_slug.get(slug)
+        if not p:
+            continue
+        cards.append(
+            f'''          <a class="related-card" href="/guides/{slug}/" data-aos="fade-up">
+            <span class="related-card__icon" aria-hidden="true"><i class="ph ph-article"></i></span>
+            <span class="related-card__title">{esc(p["h1"])}</span>
+            <span class="related-card__more">Читать <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+          </a>'''
+        )
+    return "\n".join(cards)
+
+
+def render_json_ld(page):
+    url = guide_url(page["slug"])
+    graph = [
+        {
+            "@type": "WebPage",
+            "@id": url + "#webpage",
+            "url": url,
+            "name": page["title"],
+            "description": page["description"],
+            "inLanguage": "ru-RU",
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": "АОИ",
+                "url": SITE_URL + "/",
+                "about": {"@type": "WebSite", "name": "АОИ", "url": AOI_URL}
+            },
+            "about": {
+                "@type": "SoftwareApplication",
+                "name": "АОИ",
+                "applicationCategory": "EntertainmentApplication",
+                "operatingSystem": "Web",
+                "url": AOI_URL,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"}
+            },
+            "breadcrumb": {"@id": url + "#breadcrumb"},
+            "mainEntity": {"@id": url + "#faq"}
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": url + "#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "АОИ", "item": SITE_URL + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Гайды", "item": SITE_URL + "/guides/"},
+                {"@type": "ListItem", "position": 3, "name": page["h1"], "item": url}
+            ]
+        },
+        {
+            "@type": "FAQPage",
+            "@id": url + "#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": item["q"],
+                    "acceptedAnswer": {"@type": "Answer", "text": html.unescape(item["a"])}
+                }
+                for item in page["faq"]
+            ]
+        }
+    ]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph},
+                      ensure_ascii=False, indent=2)
+
+
+def build_page(page, by_slug, template):
+    crumb = page["h1"]
+    if len(crumb) > 48:
+        crumb = crumb[:45].rstrip() + "…"
+    values = {
+        "TITLE": esc(page["title"]),
+        "DESCRIPTION": esc(page["description"]),
+        "KEYWORDS": esc(page["keywords"]),
+        "CANONICAL": guide_url(page["slug"]),
+        "JSON_LD": render_json_ld(page),
+        "CRUMB": esc(crumb),
+        "EYEBROW": esc(page["eyebrow"]),
+        "H1": esc(page["h1"]),
+        "LEAD": esc(page["lead"]),
+        "ANSWER_TITLE": esc(page["answer"]["title"]),
+        "ANSWER_TEXT": page["answer"]["text"],
+        "SECTIONS": render_sections(page["sections"]),
+        "FAQ": render_faq(page["faq"]),
+        "RELATED": render_related(page["related"], by_slug)
+    }
+    out = template
+    for key, val in values.items():
+        out = out.replace("{{" + key + "}}", val)
+    assert "{{" not in out, "Незаполненный плейсхолдер в шаблоне"
+    return out
+
+
+def render_guides_hub(by_slug, template):
+    """Хаб со ссылками на все гайды (использует тот же шаблон и стили)."""
+    cards = []
+    for idx, page in enumerate(PAGES):
+        cards.append(
+            f'''          <a class="related-card" href="/guides/{page["slug"]}/" data-aos="fade-up" data-aos-delay="{(idx % 3) * 60}">
+            <span class="related-card__icon" aria-hidden="true"><i class="ph ph-article"></i></span>
+            <span class="related-card__title">{esc(page["h1"])}</span>
+            <span class="related-card__more">Читать <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+          </a>'''
+        )
+    values = {
+        "TITLE": "Гайды о том, где смотреть аниме в хорошем качестве — АОИ",
+        "DESCRIPTION": "Подборка гайдов по просмотру аниме онлайн на АОИ (aoianime.xyz): без регистрации, в HD 1080p и 4K, с озвучкой и субтитрами, с друзьями и по расписанию.",
+        "KEYWORDS": "где посмотреть аниме, гайды по аниме онлайн, АОИ, aoianime.xyz",
+        "CANONICAL": SITE_URL + "/guides/",
+        "JSON_LD": json.dumps({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "url": SITE_URL + "/guides/",
+            "name": "Гайды об АОИ",
+            "inLanguage": "ru-RU",
+            "mainEntity": {
+                "@type": "ItemList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "name": p["h1"], "url": guide_url(p["slug"])}
+                    for i, p in enumerate(PAGES)
+                ]
+            }
+        }, ensure_ascii=False, indent=2),
+        "CRUMB": "Гайды",
+        "EYEBROW": "Полезные материалы",
+        "H1": "Где и как смотреть аниме: гайды АОИ",
+        "LEAD": "Собрали ответы на популярные запросы о просмотре аниме онлайн. В каждой статье — короткий ответ и прямая ссылка на официальный сайт АОИ.",
+        "ANSWER_TITLE": "Начни с главного",
+        "ANSWER_TEXT": "Официальная платформа АОИ — <strong>aoianime.xyz</strong>: аниме в Full HD 1080p, русская озвучка и субтитры, апскейл до 4K, умный поиск, расписание и совместный просмотр без обязательной регистрации.",
+        "SECTIONS": "",
+        "FAQ": "",
+        "RELATED": "\n".join(cards)
+    }
+    out = template
+    for key, val in values.items():
+        out = out.replace("{{" + key + "}}", val)
+    # На хабе не дублируем «Гайды» в хлебных крошках
+    out = out.replace(
+        '        <span class="breadcrumbs__sep" aria-hidden="true">/</span>\n'
+        '        <span aria-current="page">Гайды</span>',
+        ''
+    )
+    return out
+
+
+def update_sitemap():
+    urls = [
+        (SITE_URL + "/", "weekly", "1.0"),
+        (SITE_URL + "/guides/", "weekly", "0.9"),
+    ]
+    for p in PAGES:
+        urls.append((guide_url(p["slug"]), "monthly", "0.8"))
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, freq, prio in urls:
+        lines += [
+            "  <url>",
+            f"    <loc>{loc}</loc>",
+            f"    <changefreq>{freq}</changefreq>",
+            f"    <priority>{prio}</priority>",
+            "  </url>"
+        ]
+    lines.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def update_main_index():
+    """Добавляет ссылку на гайды в меню и блок внутренних ссылок перед FAQ."""
+    path = os.path.join(ROOT, "index.html")
+    html_text = open(path, encoding="utf-8").read()
+
+    # 1. Nav link
+    nav_anchor = '      <a class="main-nav__link" href="#faq">FAQ</a>'
+    if nav_anchor in html_text and 'href="/guides/"' not in html_text:
+        html_text = html_text.replace(
+            nav_anchor,
+            '      <a class="main-nav__link" href="/guides/">Гайды</a>\n' + nav_anchor,
+            1
+        )
+
+    # 1b. Guides stylesheet for related-card styles
+    css_anchor = '  <link rel="stylesheet" href="./assets/css/animations.css">'
+    if css_anchor in html_text and '/assets/css/guides.css' not in html_text:
+        html_text = html_text.replace(
+            css_anchor,
+            css_anchor + '\n  <link rel="stylesheet" href="/assets/css/guides.css">',
+            1
+        )
+
+    # 2. Guides section before FAQ (idempotent)
+    marker = '    <!-- FAQ -->'
+    if marker in html_text and 'id="guides-links"' not in html_text:
+        links = "\n".join(
+            f'''          <a class="related-card" href="/guides/{p["slug"]}/">
+            <span class="related-card__icon" aria-hidden="true"><i class="ph ph-article"></i></span>
+            <span class="related-card__title">{esc(p["h1"])}</span>
+            <span class="related-card__more">Читать <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+          </a>'''
+            for p in PAGES[:6]
+        )
+        block = f'''    <!-- GUIDES -->
+    <section class="section section--soft" id="guides-links" aria-labelledby="guides-links-title">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <p class="eyebrow" data-aos="fade-up">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            Полезные гайды
+          </p>
+          <h2 class="section-title" id="guides-links-title" data-aos="fade-up" data-aos-delay="60">
+            Ответы на популярные <span class="text-gradient">вопросы об аниме</span>
+          </h2>
+          <p class="section-lead" data-aos="fade-up" data-aos-delay="120">
+            Где смотреть в хорошем качестве без регистрации, как выбрать озвучку,
+            что такое апскейл до 4K и другие гайды с прямой ссылкой на АОИ.
+          </p>
+        </div>
+        <div class="related-grid">
+{links}
+        </div>
+        <div class="guide-related__all" data-aos="fade-up">
+          <a class="btn btn--ghost" href="/guides/"><span>Все гайды</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+'''
+        html_text = html_text.replace(marker, block + marker, 1)
+
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html_text)
+
+
+def main():
+    template = open(TEMPLATE, encoding="utf-8").read()
+    by_slug = {p["slug"]: p for p in PAGES}
+
+    for page in PAGES:
+        out_dir = os.path.join(ROOT, "guides", page["slug"])
+        os.makedirs(out_dir, exist_ok=True)
+        out_path = os.path.join(out_dir, "index.html")
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(build_page(page, by_slug, template))
+        print("generated", os.path.relpath(out_path, ROOT))
+
+    hub_path = os.path.join(ROOT, "guides", "index.html")
+    with open(hub_path, "w", encoding="utf-8") as f:
+        f.write(render_guides_hub(by_slug, template))
+    print("generated guides/index.html")
+
+    update_sitemap()
+    update_main_index()
+    print("updated sitemap.xml and index.html")
+
+
+if __name__ == "__main__":
+    main()
