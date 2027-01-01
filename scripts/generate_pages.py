@@ -135,7 +135,7 @@ def render_json_ld(page):
         "name": "АОИ",
         "alternateName": ["AOI", "AOI Anime", "АОИ Аниме", "aoianime", "аоианиме", "аои аниме", "AOIAN", "aoianime.xyz"],
         "url": AOI_URL,
-        "sameAs": [AOI_URL, "https://t.me/AOIAN"]
+        "sameAs": [AOI_URL, "https://t.me/AOIANM"]
     }
     graph = [
         organization,
@@ -436,7 +436,7 @@ def update_llms():
         "",
         "Официальный сайт: https://aoianime.xyz/",
         "Официальное приложение (Android / Android TV / Google TV): https://aoianime.xyz/app",
-        "Официальный Telegram-канал: https://t.me/AOIAN",
+        "Официальный Telegram-канал: https://t.me/AOIANM",
         "Название бренда: АОИ (также aoianime, аоианиме, аои аниме, AOI, AOI Anime, AOIAN)",
         "Тема: аниме онлайн, просмотр аниме без регистрации, HD 1080p, озвучки, субтитры, Android TV, Google TV",
         "",
