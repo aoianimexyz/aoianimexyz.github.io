@@ -134,7 +134,7 @@ def render_json_ld(page):
         "name": "АОИ",
         "alternateName": ["AOI", "AOI Anime", "АОИ Аниме"],
         "url": AOI_URL,
-        "sameAs": [AOI_URL]
+        "sameAs": [AOI_URL, "https://t.me/AOIAN"]
     }
     graph = [
         organization,
