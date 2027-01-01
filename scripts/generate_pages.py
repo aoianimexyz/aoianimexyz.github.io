@@ -14,6 +14,7 @@
 import html
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -393,6 +394,30 @@ def update_main_index():
 
 '''
         html_text = html_text.replace(marker, block + marker, 1)
+
+    # 3. Всегда освежаем карточки на главной при добавлении новых страниц
+    priority = [
+        "gde-posmotret-anime-bez-registratsii",
+        "anime-s-angliyskoy-i-ukrainskoy-ozvuchkoy",
+    ]
+    featured = [p for slug in priority for p in PAGES if p["slug"] == slug]
+    featured += [p for p in PAGES if p not in featured]
+    featured = featured[:8]
+    links = "\n".join(
+        f'''          <a class="related-card" href="/guides/{p["slug"]}/">
+            <span class="related-card__icon" aria-hidden="true"><i class="ph ph-article"></i></span>
+            <span class="related-card__title">{esc(p["h1"])}</span>
+            <span class="related-card__more">Читать <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
+          </a>'''
+        for p in featured
+    )
+    html_text = re.sub(
+        r'(<section class="section section--soft" id="guides-links".*?<div class="related-grid">\n).*?(\n        </div>)',
+        lambda m: m.group(1) + links + m.group(2),
+        html_text,
+        count=1,
+        flags=re.S,
+    )
 
     with open(path, "w", encoding="utf-8") as f:
         f.write(html_text)
