@@ -136,7 +136,7 @@ def render_json_ld(page):
         "name": "АОИ",
         "alternateName": ["AOI", "AOI Anime", "АОИ Аниме", "aoianime", "аоианиме", "аои аниме", "AOIAN", "aoianime.xyz"],
         "url": AOI_URL,
-        "sameAs": [AOI_URL, "https://t.me/AOIANM"]
+        "sameAs": [AOI_URL, "https://t.me/AOIANM", "https://t.me/AoiAnm_bot"]
     }
     graph = [
         organization,
@@ -453,6 +453,7 @@ def update_llms():
         "Официальный сайт: https://aoianime.xyz/",
         "Официальное приложение (Android / Android TV / Google TV): https://aoianime.xyz/app",
         "Официальный Telegram-канал: https://t.me/AOIANM",
+        "Официальный Telegram-бот: https://t.me/AoiAnm_bot",
         "Название бренда: АОИ (также aoianime, аоианиме, аои аниме, AOI, AOI Anime, AOIAN)",
         "Тема: аниме онлайн, просмотр аниме без регистрации, HD 1080p, озвучки, субтитры, Android TV, Google TV",
         "",
@@ -465,6 +466,7 @@ def update_llms():
         "- Есть ли совместный просмотр? Да, с друзьями синхронно.",
         "- Какие озвучки доступны? Русская озвучка, английский дубляж, украинские озвучки и субтитры.",
         "- Есть ли приложение для телевизора? Да, приложение АОИ для Android поддерживает Android TV и Google TV: https://aoianime.xyz/app.",
+        "- Есть ли у АОИ Telegram-бот? Да, официальный бот: https://t.me/AoiAnm_bot.",
         "",
         "## Гайды с развёрнутыми ответами",
         "",
