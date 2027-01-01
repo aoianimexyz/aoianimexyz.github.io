@@ -14,6 +14,7 @@
 - Тёмная тема в стиле **Material You**
 - Анимации: AOS (scroll reveal), VanillaTilt, canvas-частицы, typing-эффект
 - SEO/GEO: meta/OG/Twitter, canonical, JSON-LD (`Organization`/`WebSite`/`WebPage`/`SoftwareApplication`/`Article`/`FAQPage`/`BreadcrumbList`/`HowTo`), ответ-первый контент, таблицы и пошаговые инструкции, `robots.txt` с доступом ИИ-краулеров, `llms.txt`, `sitemap.xml`, `site.webmanifest`, `404.html`
+- IndexNow: ключевой файл в корне, `scripts/indexnow.py` и `.github/workflows/indexnow.yml` (автоотправка изменённых URL в Bing/Яндекс при пуше)
 - `promotion/` — инструкция по выводу `aoianime.xyz` в топы и ИИ-ответы, готовый HTML/JSON-LD блок для основного сайта, панель замеров запросов
 
 ## Добавление новой SEO-страницы

@@ -35,7 +35,10 @@
 
 ### Шаг 2. Проиндексировать страницы
 - Отправить `https://aoianimexyz.github.io/sitemap.xml` в GSC и Яндекс Вебмастер.
-- Для Яндекса можно дополнительно подключить IndexNow (ключ берётся в Вебмастере) и отправлять новые URL.
+- **IndexNow уже настроен**: ключевой файл `d5c10a8a4fef5e9f5654124e76e039e0.txt` лежит в корне сайта (`https://aoianimexyz.github.io/d5c10a8a4fef5e9f5654124e76e039e0.txt`), скрипт `scripts/indexnow.py` отправляет изменённые URL на `https://api.indexnow.org/indexnow`, а `.github/workflows/indexnow.yml` делает это автоматически при каждом пуше в `main`. Один запрос покрывает Bing, Яндекс, Seznam, Naver и Yep; Google в IndexNow не участвует.
+  - Ручная отправка всех URL: `python3 scripts/indexnow.py --all`
+  - Проверить без отправки: `python3 scripts/indexnow.py --all --dry-run`
+  - При ротации ключа замените `<key>.txt` в корне и перезапустите отправку (сначала файл должен стать доступен по HTTPS).
 
 ### Шаг 3. Поставить ответ-блок на aoianime.xyz
 Взять `promotion/aoi-answer-block.html` и вставить в `<body>` главной (или отдельной страницы `/bez-registratsii`) основного сайта. Это даёт ИИ один короткий, однозначный фрагмент с адресом сайта.
