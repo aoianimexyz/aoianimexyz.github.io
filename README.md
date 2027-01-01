@@ -13,7 +13,8 @@
   - `scripts/generate_pages.py` — генератор страниц, `sitemap.xml` и внутренних ссылок
 - Тёмная тема в стиле **Material You**
 - Анимации: AOS (scroll reveal), VanillaTilt, canvas-частицы, typing-эффект
-- SEO: meta/OG/Twitter, canonical, JSON-LD (WebPage/BreadcrumbList/FAQPage/SoftwareApplication), семантическая разметка, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `404.html`
+- SEO/GEO: meta/OG/Twitter, canonical, JSON-LD (`Organization`/`WebSite`/`WebPage`/`SoftwareApplication`/`Article`/`FAQPage`/`BreadcrumbList`/`HowTo`), ответ-первый контент, таблицы и пошаговые инструкции, `robots.txt` с доступом ИИ-краулеров, `llms.txt`, `sitemap.xml`, `site.webmanifest`, `404.html`
+- `promotion/` — инструкция по выводу `aoianime.xyz` в топы и ИИ-ответы, готовый HTML/JSON-LD блок для основного сайта, панель замеров запросов
 
 ## Добавление новой SEO-страницы
 1. Добавь запись в `PAGES` в `scripts/pages_data.py` (slug, title, description, h1, секции, FAQ, related).

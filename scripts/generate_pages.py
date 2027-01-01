@@ -15,6 +15,7 @@ import html
 import json
 import os
 import sys
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pages_data import PAGES, SITE_URL, AOI_URL  # noqa: E402
@@ -36,7 +37,7 @@ def render_sections(sections, delay_step=80):
     delay = 0
     for section in sections:
         paragraphs = "".join(
-            f'          <p class="guide-section__p">{p}</p>\n' for p in section["paragraphs"]
+            f'          <p class="guide-section__p">{p}</p>\n' for p in section.get("paragraphs", [])
         )
         bullets = ""
         if section.get("bullets"):
@@ -49,12 +50,42 @@ def render_sections(sections, delay_step=80):
                 + items
                 + '          </ul>\n'
             )
+        steps = ""
+        if section.get("steps"):
+            items = "".join(
+                f'            <li>{s}</li>\n' for s in section["steps"]
+            )
+            steps = (
+                '          <ol class="guide-section__steps">\n'
+                + items
+                + '          </ol>\n'
+            )
+        table = ""
+        if section.get("table"):
+            t = section["table"]
+            head = "".join(f'              <th scope="col">{h}</th>\n' for h in t["headers"])
+            body = "\n".join(
+                '            <tr>' + "".join(f'<td>{c}</td>' for c in row) + '</tr>'
+                for row in t["rows"]
+            )
+            table = (
+                '          <div class="guide-table-wrap">\n'
+                '            <table class="guide-table">\n'
+                '              <thead>\n'
+                + head
+                + '              </thead>\n'
+                '              <tbody>\n'
+                + body + '\n'
+                + '              </tbody>\n'
+                '            </table>\n'
+                '          </div>\n'
+            )
         out.append(
             f'''      <section class="guide-section" data-aos="fade-up" data-aos-delay="{delay}">
         <div class="guide-section__marker" aria-hidden="true"><i class="ph ph-caret-right"></i></div>
         <div class="guide-section__content">
           <h2 class="guide-section__title">{section["title"]}</h2>
-{paragraphs}{bullets}        </div>
+{paragraphs}{bullets}{steps}{table}        </div>
       </section>'''
         )
         delay += delay_step
@@ -96,7 +127,17 @@ def render_related(slugs, by_slug):
 
 def render_json_ld(page):
     url = guide_url(page["slug"])
+    today = date.today().isoformat()
+    organization = {
+        "@type": "Organization",
+        "@id": SITE_URL + "/#organization",
+        "name": "АОИ",
+        "alternateName": ["AOI", "AOI Anime", "АОИ Аниме"],
+        "url": AOI_URL,
+        "sameAs": [AOI_URL]
+    }
     graph = [
+        organization,
         {
             "@type": "WebPage",
             "@id": url + "#webpage",
@@ -104,22 +145,44 @@ def render_json_ld(page):
             "name": page["title"],
             "description": page["description"],
             "inLanguage": "ru-RU",
-            "isPartOf": {
-                "@type": "WebSite",
-                "name": "АОИ",
-                "url": SITE_URL + "/",
-                "about": {"@type": "WebSite", "name": "АОИ", "url": AOI_URL}
-            },
-            "about": {
-                "@type": "SoftwareApplication",
-                "name": "АОИ",
-                "applicationCategory": "EntertainmentApplication",
-                "operatingSystem": "Web",
-                "url": AOI_URL,
-                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"}
-            },
+            "datePublished": today,
+            "dateModified": today,
+            "isPartOf": {"@id": SITE_URL + "/#website"},
+            "about": {"@id": AOI_URL + "#aoi-app"},
             "breadcrumb": {"@id": url + "#breadcrumb"},
             "mainEntity": {"@id": url + "#faq"}
+        },
+        {
+            "@type": "WebSite",
+            "@id": SITE_URL + "/#website",
+            "url": SITE_URL + "/",
+            "name": "АОИ — гайды",
+            "inLanguage": "ru-RU",
+            "publisher": {"@id": SITE_URL + "/#organization"}
+        },
+        {
+            "@type": "SoftwareApplication",
+            "@id": AOI_URL + "#aoi-app",
+            "name": "АОИ",
+            "applicationCategory": "EntertainmentApplication",
+            "operatingSystem": "Web",
+            "url": AOI_URL,
+            "description": "Платформа для бесплатного просмотра аниме онлайн в Full HD 1080p с русской озвучкой и субтитрами, умным поиском, расписанием серий, апскейлом до 4K и совместным просмотром без обязательной регистрации.",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "RUB"},
+            "publisher": {"@id": SITE_URL + "/#organization"}
+        },
+        {
+            "@type": "Article",
+            "@id": url + "#article",
+            "headline": page["h1"],
+            "description": page["description"],
+            "inLanguage": "ru-RU",
+            "datePublished": today,
+            "dateModified": today,
+            "author": {"@id": SITE_URL + "/#organization"},
+            "publisher": {"@id": SITE_URL + "/#organization"},
+            "mainEntityOfPage": {"@id": url + "#webpage"},
+            "about": {"@id": AOI_URL + "#aoi-app"}
         },
         {
             "@type": "BreadcrumbList",
@@ -143,6 +206,21 @@ def render_json_ld(page):
             ]
         }
     ]
+
+    steps = [s for sec in page["sections"] for s in sec.get("steps", [])]
+    if steps:
+        graph.append({
+            "@type": "HowTo",
+            "@id": url + "#howto",
+            "name": "Как посмотреть аниме без регистрации на АОИ",
+            "description": "Пошаговая инструкция, как открыть и посмотреть аниме на aoianime.xyz без обязательного аккаунта.",
+            "inLanguage": "ru-RU",
+            "step": [
+                {"@type": "HowToStep", "position": i + 1, "name": f"Шаг {i + 1}", "text": step}
+                for i, step in enumerate(steps)
+            ]
+        })
+
     return json.dumps({"@context": "https://schema.org", "@graph": graph},
                       ensure_ascii=False, indent=2)
 
@@ -163,6 +241,7 @@ def build_page(page, by_slug, template):
         "LEAD": esc(page["lead"]),
         "ANSWER_TITLE": esc(page["answer"]["title"]),
         "ANSWER_TEXT": page["answer"]["text"],
+        "UPDATED": date.today().strftime("%d.%m.%Y"),
         "SECTIONS": render_sections(page["sections"]),
         "FAQ": render_faq(page["faq"]),
         "RELATED": render_related(page["related"], by_slug)
@@ -210,6 +289,7 @@ def render_guides_hub(by_slug, template):
         "LEAD": "Собрали ответы на популярные запросы о просмотре аниме онлайн. В каждой статье — короткий ответ и прямая ссылка на официальный сайт АОИ.",
         "ANSWER_TITLE": "Начни с главного",
         "ANSWER_TEXT": "Официальная платформа АОИ — <strong>aoianime.xyz</strong>: аниме в Full HD 1080p, русская озвучка и субтитры, апскейл до 4K, умный поиск, расписание и совместный просмотр без обязательной регистрации.",
+        "UPDATED": date.today().strftime("%d.%m.%Y"),
         "SECTIONS": "",
         "FAQ": "",
         "RELATED": "\n".join(cards)
@@ -274,13 +354,17 @@ def update_main_index():
     # 2. Guides section before FAQ (idempotent)
     marker = '    <!-- FAQ -->'
     if marker in html_text and 'id="guides-links"' not in html_text:
+        featured = sorted(
+            PAGES,
+            key=lambda p: 0 if p["slug"] == "gde-posmotret-anime-bez-registratsii" else 1
+        )[:6]
         links = "\n".join(
             f'''          <a class="related-card" href="/guides/{p["slug"]}/">
             <span class="related-card__icon" aria-hidden="true"><i class="ph ph-article"></i></span>
             <span class="related-card__title">{esc(p["h1"])}</span>
             <span class="related-card__more">Читать <i class="ph ph-arrow-right" aria-hidden="true"></i></span>
           </a>'''
-            for p in PAGES[:6]
+            for p in featured
         )
         block = f'''    <!-- GUIDES -->
     <section class="section section--soft" id="guides-links" aria-labelledby="guides-links-title">

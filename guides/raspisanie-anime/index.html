@@ -33,6 +33,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="dns-prefetch" href="https://aoianime.xyz">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
@@ -49,39 +51,87 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://aoianimexyz.github.io/#organization",
+      "name": "АОИ",
+      "alternateName": [
+        "AOI",
+        "AOI Anime",
+        "АОИ Аниме"
+      ],
+      "url": "https://aoianime.xyz/",
+      "sameAs": [
+        "https://aoianime.xyz/"
+      ]
+    },
+    {
       "@type": "WebPage",
       "@id": "https://aoianimexyz.github.io/guides/raspisanie-anime/#webpage",
       "url": "https://aoianimexyz.github.io/guides/raspisanie-anime/",
       "name": "Расписание новых серий аниме — не пропускай премьеры на АОИ",
       "description": "Расписание аниме и новых серий на АОИ (aoianime.xyz): следи за выходом эпизодов онгоингов, смотри в Full HD 1080p с озвучкой или субтитрами.",
       "inLanguage": "ru-RU",
+      "datePublished": "2027-01-01",
+      "dateModified": "2027-01-01",
       "isPartOf": {
-        "@type": "WebSite",
-        "name": "АОИ",
-        "url": "https://aoianimexyz.github.io/",
-        "about": {
-          "@type": "WebSite",
-          "name": "АОИ",
-          "url": "https://aoianime.xyz/"
-        }
+        "@id": "https://aoianimexyz.github.io/#website"
       },
       "about": {
-        "@type": "SoftwareApplication",
-        "name": "АОИ",
-        "applicationCategory": "EntertainmentApplication",
-        "operatingSystem": "Web",
-        "url": "https://aoianime.xyz/",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "RUB"
-        }
+        "@id": "https://aoianime.xyz/#aoi-app"
       },
       "breadcrumb": {
         "@id": "https://aoianimexyz.github.io/guides/raspisanie-anime/#breadcrumb"
       },
       "mainEntity": {
         "@id": "https://aoianimexyz.github.io/guides/raspisanie-anime/#faq"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://aoianimexyz.github.io/#website",
+      "url": "https://aoianimexyz.github.io/",
+      "name": "АОИ — гайды",
+      "inLanguage": "ru-RU",
+      "publisher": {
+        "@id": "https://aoianimexyz.github.io/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://aoianime.xyz/#aoi-app",
+      "name": "АОИ",
+      "applicationCategory": "EntertainmentApplication",
+      "operatingSystem": "Web",
+      "url": "https://aoianime.xyz/",
+      "description": "Платформа для бесплатного просмотра аниме онлайн в Full HD 1080p с русской озвучкой и субтитрами, умным поиском, расписанием серий, апскейлом до 4K и совместным просмотром без обязательной регистрации.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "RUB"
+      },
+      "publisher": {
+        "@id": "https://aoianimexyz.github.io/#organization"
+      }
+    },
+    {
+      "@type": "Article",
+      "@id": "https://aoianimexyz.github.io/guides/raspisanie-anime/#article",
+      "headline": "Расписание новых серий аниме",
+      "description": "Расписание аниме и новых серий на АОИ (aoianime.xyz): следи за выходом эпизодов онгоингов, смотри в Full HD 1080p с озвучкой или субтитрами.",
+      "inLanguage": "ru-RU",
+      "datePublished": "2027-01-01",
+      "dateModified": "2027-01-01",
+      "author": {
+        "@id": "https://aoianimexyz.github.io/#organization"
+      },
+      "publisher": {
+        "@id": "https://aoianimexyz.github.io/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://aoianimexyz.github.io/guides/raspisanie-anime/#webpage"
+      },
+      "about": {
+        "@id": "https://aoianime.xyz/#aoi-app"
       }
     },
     {
@@ -201,6 +251,13 @@
         </p>
         <h1 class="guide-hero__title" id="guide-title" data-aos="fade-up" data-aos-delay="60">Расписание новых серий аниме</h1>
         <p class="guide-hero__lead" data-aos="fade-up" data-aos-delay="120">Онгоинги выходят каждую неделю, и легко потерять счёт дням. Расписание на АОИ помогает всегда знать, когда ждать следующую серию.</p>
+        <p class="guide-meta" data-aos="fade-up" data-aos-delay="150">
+          <span>Редакция АОИ</span>
+          <span class="guide-meta__dot" aria-hidden="true">·</span>
+          <span>Обновлено: 01.01.2027</span>
+          <span class="guide-meta__dot" aria-hidden="true">·</span>
+          <a class="inline-link" href="https://aoianime.xyz/" target="_blank" rel="noopener noreferrer">aoianime.xyz</a>
+        </p>
 
         <div class="guide-hero__actions" data-aos="fade-up" data-aos-delay="180">
           <a class="btn btn--primary btn--glow btn--large" href="https://aoianime.xyz/" target="_blank" rel="noopener noreferrer" id="hero-cta">
@@ -386,8 +443,8 @@
     <span>Смотреть на aoianime.xyz</span>
   </a>
 
-  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
   <script type="module" src="/assets/js/main.js"></script>
 </body>
 </html>

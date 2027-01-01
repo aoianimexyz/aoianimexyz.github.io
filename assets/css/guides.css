@@ -51,6 +51,18 @@
   max-width: 760px;
   text-wrap: pretty;
 }
+.guide-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.82rem;
+  color: var(--md-outline);
+  font-weight: 600;
+}
+.guide-meta__dot { opacity: 0.5; }
+.guide-meta .inline-link { color: var(--md-primary); }
 .guide-hero__actions {
   display: flex;
   align-items: center;
@@ -184,6 +196,76 @@
   margin-top: 4px;
   flex-shrink: 0;
 }
+
+/* Step-by-step (HowTo) */
+.guide-section__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 6px;
+  counter-reset: step;
+}
+.guide-section__steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--md-on-surface);
+}
+.guide-section__steps li::before {
+  content: counter(step);
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(208, 188, 255, 0.14);
+  color: var(--md-primary);
+  font-family: 'Unbounded', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Extractable comparison table */
+.guide-table-wrap {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 1px solid rgba(202, 196, 208, 0.1);
+  border-radius: var(--radius-md);
+  background: var(--md-surface-container);
+}
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+.guide-table th,
+.guide-table td {
+  text-align: left;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(202, 196, 208, 0.08);
+  vertical-align: top;
+}
+.guide-table thead th {
+  background: rgba(208, 188, 255, 0.08);
+  color: var(--md-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+.guide-table tbody tr:last-child td { border-bottom: 0; }
+.guide-table tbody td:first-child {
+  color: var(--md-on-surface-variant);
+  font-weight: 600;
+  width: 42%;
+}
+.guide-table tbody td:last-child { color: var(--md-on-surface); }
 
 /* Final CTA */
 .guide-cta {

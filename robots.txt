@@ -1,4 +1,38 @@
 User-agent: *
 Allow: /
 
+# Поисковые боты
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Mobile
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: YandexMobileBot
+Allow: /
+
+# Боты ИИ-поиска и ИИ-ответов (Алиса AI, AI Overviews, ChatGPT Search, Perplexity, Claude)
+User-agent: YandexAdditional
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Google-Extended намеренно НЕ запрещён: сайт доступен для генеративных функций поиска
+
 Sitemap: https://aoianimexyz.github.io/sitemap.xml
