@@ -33,7 +33,7 @@
   <meta name="twitter:image" content="https://aoianime.xyz/assets/img/og-image.png">
 
   <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg">
-  <link rel="apple-touch-icon" href="./assets/img/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/img/icon-192.png">
   <link rel="manifest" href="./site.webmanifest">
 
 
@@ -72,9 +72,26 @@
         "sameAs": ["https://aoianime.xyz/", "https://t.me/AOIANM"]
       },
       {
+        "@type": "WebSite",
+        "@id": "https://aoianimexyz.github.io/#website",
+        "url": "https://aoianimexyz.github.io/",
+        "name": "АОИ — гайды",
+        "description": "Гайды и ответы о платформе АОИ (aoianime, аоианиме, aoianime.xyz): просмотр аниме без регистрации, HD 1080p и 4K, озвучки, субтитры, приложение для Android и Android TV.",
+        "inLanguage": "ru-RU",
+        "publisher": {"@id": "https://aoianimexyz.github.io/#organization"},
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://aoianime.xyz/catalog?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
         "@type": "WebPage",
+        "@id": "https://aoianimexyz.github.io/#webpage",
         "url": "https://aoianimexyz.github.io/",
         "dateModified": "2027-01-01",
+        "isPartOf": {"@id": "https://aoianimexyz.github.io/#website"},
+        "publisher": {"@id": "https://aoianimexyz.github.io/#organization"},
         "name": "АОИ — смотреть аниме онлайн бесплатно в HD 1080p",
         "description": "Промо-страница платформы АОИ для просмотра аниме онлайн. Узнайте о возможностях aoianime.xyz и переходите смотреть.",
         "inLanguage": "ru-RU",

@@ -15,6 +15,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import date
 
@@ -307,19 +308,34 @@ def render_guides_hub(by_slug, template):
     return out
 
 
+def lastmod_for(relpath):
+    """Дата последнего коммита, затронувшего файл (или сегодня для нового)."""
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "-1", "--format=%cs", "--", relpath],
+            cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", out):
+            return out
+    except Exception:
+        pass
+    return date.today().isoformat()
+
+
 def update_sitemap():
     urls = [
-        (SITE_URL + "/", "weekly", "1.0"),
-        (SITE_URL + "/guides/", "weekly", "0.9"),
+        (SITE_URL + "/", "index.html", "weekly", "1.0"),
+        (SITE_URL + "/guides/", "guides/index.html", "weekly", "0.9"),
     ]
     for p in PAGES:
-        urls.append((guide_url(p["slug"]), "monthly", "0.8"))
+        urls.append((guide_url(p["slug"]), f'guides/{p["slug"]}/index.html', "monthly", "0.8"))
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for loc, freq, prio in urls:
+    for loc, relpath, freq, prio in urls:
         lines += [
             "  <url>",
             f"    <loc>{loc}</loc>",
+            f"    <lastmod>{lastmod_for(relpath)}</lastmod>",
             f"    <changefreq>{freq}</changefreq>",
             f"    <priority>{prio}</priority>",
             "  </url>"
